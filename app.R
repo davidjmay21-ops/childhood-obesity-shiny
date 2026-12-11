@@ -103,7 +103,7 @@ ui <- fluidPage(
 # ---------------------------------------------------------------------------
 # 3. SERVER (BACKEND)
 # ---------------------------------------------------------------------------
-server <- function(input, output) {
+server <- function(input, output, session) {
 
   # Data for the current selections; every output below reuses it
   selected <- reactive({
@@ -119,12 +119,15 @@ server <- function(input, output) {
     top     <- latest[1, ]
     bottom  <- latest[nrow(latest), ]
 
+    who <- paste("children aged", sub(" years", "", input$age_group))
+    pct <- function(x) sprintf("%.1f%%", x)
+
     paste0(
-      "Obesity among ", names(age_choices)[age_choices == input$age_group], " rose from ",
-      start, "% in ", first_period, " to ", end, "% in ", latest_period,
+      "Obesity among ", who, " rose from ", pct(start), " in ", first_period,
+      " to ", pct(end), " in ", latest_period,
       " (", sprintf("%+.1f", end - start), " percentage points). ",
-      "In ", latest_period, ", the highest rate was ", top$group, " (", top$estimate, "%) ",
-      "and the lowest was ", bottom$group, " (", bottom$estimate, "%)."
+      "In ", latest_period, ", the highest rate was ", top$group, " (", pct(top$estimate), ") ",
+      "and the lowest was ", bottom$group, " (", pct(bottom$estimate), ")."
     )
   })
 
@@ -141,7 +144,10 @@ server <- function(input, output) {
       geom_point(aes(shape = unreliable), size = 2.8, fill = "white", stroke = 1.2) +
       scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 21), guide = "none") +
       scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(0, NA)) +
-      labs(title = paste("Obesity rate over time by", tolower(names(breakdown_choices)[breakdown_choices == input$breakdown])),
+      scale_color_brewer(palette = "Dark2") +
+      scale_fill_brewer(palette = "Dark2") +
+      guides(color = guide_legend(nrow = 2), fill = guide_legend(nrow = 2)) +
+      labs(title = paste("Obesity rate over time, by", names(breakdown_choices)[breakdown_choices == input$breakdown]),
            x = "Survey period", y = "Children with obesity", color = NULL, fill = NULL) +
       theme_minimal(base_size = 14) +
       theme(legend.position = "bottom", axis.text.x = element_text(angle = 35, hjust = 1),
@@ -158,9 +164,11 @@ server <- function(input, output) {
       p <- p + geom_errorbar(aes(ymin = low, ymax = high), width = 0.2, color = "grey30")
     }
     p +
-      geom_text(aes(label = paste0(estimate, "%")), hjust = -0.25, size = 4.5) +
+      geom_text(aes(label = sprintf("%.1f%%", estimate)), hjust = 1.2, size = 4.5,
+                color = "white", fontface = "bold") +
+      scale_fill_brewer(palette = "Dark2") +
       coord_flip() +
-      scale_y_continuous(labels = function(x) paste0(x, "%"), expand = expansion(mult = c(0, 0.15))) +
+      scale_y_continuous(labels = function(x) paste0(x, "%"), expand = expansion(mult = c(0, 0.05))) +
       labs(title = paste("Who is most affected now?", latest_period), x = NULL, y = "Children with obesity") +
       theme_minimal(base_size = 14) +
       theme(plot.title = element_text(face = "bold"))
