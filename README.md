@@ -2,6 +2,18 @@
 
 An interactive **R Shiny** dashboard exploring how obesity among U.S. children and adolescents (ages 2–19) has changed over 30 years, and which groups are most affected.
 
+![The dashboard comparing children by race and Hispanic origin](images/obesity-dashboard.png)
+
+Case study: [davidmay.dev/obesity.html](https://davidmay.dev/obesity.html)
+
+## Key findings
+
+- Obesity among U.S. children rose from **10.0%** in 1988–1994 to **18.9%** in 2015–2018. Teen obesity doubled, from 10.5% to 20.9%.
+- The income gap widened: children below the poverty line rose to **23.9%**, while the highest-income children stayed near **11%** (10.6% in 2015–2018). The gap grew from 5.0 to 13.3 percentage points after 1999–2002.
+- In 2015–2018, rates ranged from **26.9%** (Mexican American children) to **9.8%** (Asian children).
+
+![Obesity rate over time by family income](images/obesity-income-trend.png)
+
 ## What it does
 
 - **Pick an age group** (all children, 2–5, 6–11 or 12–19) and **a comparison** (sex, race and Hispanic origin, or family income).
